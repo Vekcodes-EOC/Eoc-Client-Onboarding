@@ -23,11 +23,17 @@ export class GoogleSheetsService {
   }
 
   async submitToGoogleSheets(formData: FormData): Promise<boolean> {
+    console.log('Starting Google Sheets submission...');
+    console.log('Web App URL:', this.webAppUrl);
+    console.log('Form data:', formData);
+    
     if (!this.webAppUrl) {
+      console.error('No Google Apps Script URL configured');
       throw new Error('Google Apps Script URL not configured. Please set it in localStorage with key "google_script_url"');
     }
 
     try {
+      console.log('Making fetch request to:', this.webAppUrl);
       const response = await fetch(this.webAppUrl, {
         method: 'POST',
         headers: {
@@ -36,16 +42,24 @@ export class GoogleSheetsService {
         body: JSON.stringify(formData)
       });
 
+      console.log('Response status:', response.status);
+      console.log('Response headers:', response.headers);
+
       if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+        const errorText = await response.text();
+        console.error('HTTP error response:', errorText);
+        throw new Error(`HTTP error! status: ${response.status}, body: ${errorText}`);
       }
 
       const result = await response.json();
+      console.log('Response result:', result);
       
       if (!result.success) {
+        console.error('Google Apps Script returned error:', result.error);
         throw new Error(result.error || 'Unknown error occurred');
       }
 
+      console.log('Successfully submitted to Google Sheets');
       return true;
     } catch (error) {
       console.error('Error submitting to Google Sheets:', error);
