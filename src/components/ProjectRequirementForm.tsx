@@ -44,7 +44,7 @@ const ProjectRequirementForm = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
-  const [showConfig, setShowConfig] = useState(false);
+  const [webhookUrl, setWebhookUrl] = useState("");
   const totalSteps = 4;
 
   const handleInputChange = (field: keyof FormData, value: string) => {
@@ -52,30 +52,27 @@ const ProjectRequirementForm = () => {
   };
 
   const submitToGoogleSheets = async (data: FormData) => {
-    // Configure your Google Sheets webhook URL here
-    // You can use a service like Zapier, Make.com, or Google Apps Script
-    const WEBHOOK_URL = "YOUR_WEBHOOK_URL_HERE";
-    
-    if (!WEBHOOK_URL || WEBHOOK_URL === "YOUR_WEBHOOK_URL_HERE") {
-      throw new Error("Please configure your webhook URL in the code");
+    if (!webhookUrl) {
+      throw new Error("Please enter your Zapier webhook URL to submit the form.");
     }
 
     try {
-      const response = await fetch(WEBHOOK_URL, {
-        method: 'POST',
+      console.log("Triggering Zapier webhook:", webhookUrl);
+      
+      const response = await fetch(webhookUrl, {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
+        mode: "no-cors", // Add this to handle CORS
         body: JSON.stringify({
           timestamp: new Date().toISOString(),
+          triggered_from: window.location.origin,
           ...data
         }),
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to submit to Google Sheets');
-      }
-
+      // Since we're using no-cors, we won't get a proper response status
       return true;
     } catch (error) {
       console.error("Error submitting to Google Sheets:", error);
@@ -92,7 +89,7 @@ const ProjectRequirementForm = () => {
       
       toast({
         title: "Success! 🎉",
-        description: "Your project requirements have been submitted successfully. We'll be in touch soon!",
+        description: "The request was sent to Zapier. Please check your Zap's history to confirm it was triggered successfully.",
       });
 
       // Reset form
@@ -114,7 +111,7 @@ const ProjectRequirementForm = () => {
     } catch (error) {
       toast({
         title: "Error",
-        description: "There was an issue submitting your form. Please try again.",
+        description: "Failed to submit to Google Sheets. Please check your webhook URL and try again.",
         variant: "destructive",
       });
     } finally {
@@ -352,6 +349,29 @@ const ProjectRequirementForm = () => {
               />
             </div>
 
+            <div className="bg-gradient-card border border-border rounded-lg p-6 mt-8">
+              <h4 className="font-semibold mb-3 flex items-center gap-2">
+                <Settings className="h-5 w-5 text-accent" />
+                Zapier Webhook Configuration
+              </h4>
+              <div className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="webhookUrl" className="text-sm font-medium">
+                    Zapier Webhook URL *
+                  </Label>
+                  <Input
+                    id="webhookUrl"
+                    value={webhookUrl}
+                    onChange={(e) => setWebhookUrl(e.target.value)}
+                    placeholder="https://hooks.zapier.com/hooks/catch/..."
+                    className="transition-all duration-300 focus:shadow-glow"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    Enter your Zapier webhook URL to automatically send form data to Google Sheets.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         );
 
@@ -421,7 +441,7 @@ const ProjectRequirementForm = () => {
                   <Button
                     type="button"
                     onClick={handleSubmit}
-                    disabled={isSubmitting}
+                    disabled={isSubmitting || !webhookUrl}
                     className="bg-gradient-primary hover:shadow-glow transition-all duration-300"
                   >
                     {isSubmitting ? "Submitting..." : "Submit Project"}
