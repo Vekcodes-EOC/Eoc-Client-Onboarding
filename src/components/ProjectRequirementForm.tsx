@@ -355,8 +355,11 @@ const ProjectRequirementForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
-      <div className="w-full max-w-2xl">
+    <div className="min-h-screen bg-gradient-bg flex items-center justify-center p-4 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_hsl(217_91%_20%_/_0.3),_transparent_50%)]"></div>
+      <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-accent/30 via-primary/20 to-transparent rounded-full blur-3xl"></div>
+      <div className="absolute top-0 right-0 w-80 h-80 bg-gradient-to-bl from-secondary/25 to-transparent rounded-full blur-2xl"></div>
+      <div className="w-full max-w-2xl relative z-10">
         <div className="text-center mb-8 animate-slide-up">
           <div className="inline-flex items-center gap-2 bg-gradient-primary text-white px-6 py-2 rounded-full text-sm font-medium mb-4 animate-glow-pulse">
             <Building2 className="h-4 w-4" />
@@ -370,9 +373,10 @@ const ProjectRequirementForm = () => {
           </p>
         </div>
 
-        <Card className="bg-gradient-card border-border shadow-elegant animate-fade-in relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-purple-500/10"></div>
-          <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-primary/20 to-transparent rounded-full blur-3xl opacity-30"></div>
+        <Card className="bg-gradient-card border-border/50 shadow-card backdrop-blur-sm animate-fade-in relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/8 via-transparent to-secondary/8"></div>
+          <div className="absolute top-0 right-0 w-72 h-72 bg-gradient-to-bl from-primary/15 to-transparent rounded-full blur-2xl"></div>
+          <div className="absolute bottom-0 left-0 w-64 h-64 bg-gradient-to-tr from-accent/15 to-transparent rounded-full blur-2xl"></div>
           <div className="relative z-10">
             <CardHeader>
               <div className="flex items-center justify-between mb-4">
