@@ -1,67 +1,129 @@
-# Google Sheets Integration Setup Guide
+# Google Sheets Integration Setup
 
-Follow these steps to connect your project requirement form to Google Sheets using Zapier:
+Follow these steps to configure Google Sheets integration for your project requirements form.
 
-## Step 1: Create a Zapier Account
-1. Go to [Zapier.com](https://zapier.com) and sign up for a free account
-2. Click "Create Zap" to start building your automation
+## Step 1: Create a Google Cloud Project
 
-## Step 2: Set Up the Webhook Trigger
-1. **Choose Trigger App**: Search for "Webhooks by Zapier" and select it
-2. **Choose Trigger Event**: Select "Catch Hook"
-3. **Test Trigger**: Zapier will give you a webhook URL that looks like:
-   ```
-   https://hooks.zapier.com/hooks/catch/12345678/abcd1234/
-   ```
-4. **Copy this URL** - you'll need it for the form
+1. Go to the [Google Cloud Console](https://console.cloud.google.com/)
+2. Click "Select a project" and then "New Project"
+3. Enter a project name (e.g., "Project Requirements Form")
+4. Click "Create"
 
-## Step 3: Connect Google Sheets
-1. **Choose Action App**: Search for "Google Sheets" and select it
-2. **Choose Action Event**: Select "Create Spreadsheet Row"
-3. **Connect Account**: Sign in to your Google account
-4. **Choose Spreadsheet**: Select an existing spreadsheet or create a new one
-5. **Choose Worksheet**: Select the worksheet tab (usually "Sheet1")
+## Step 2: Enable Google Sheets API
 
-## Step 4: Map the Form Fields
-Map each form field to a Google Sheets column:
+1. In the Google Cloud Console, go to "APIs & Services" > "Library"
+2. Search for "Google Sheets API"
+3. Click on it and press "Enable"
 
-| Form Field | Google Sheets Column |
-|------------|---------------------|
-| timestamp | A (Timestamp) |
-| companyName | B (Company Name) |
-| productDescription | C (Product Description) |
-| targetUsers | D (Target Users) |
-| problemSolution | E (Problem Solution) |
-| essentialFeatures | F (Essential Features) |
-| designPreferences | G (Design Preferences) |
-| platformPriority | H (Platform Priority) |
-| userRoles | I (User Roles) |
-| integrations | J (Integrations) |
-| fileHandling | K (File Handling) |
-| securityConcerns | L (Security Concerns) |
-| biggestConcern | M (Biggest Concern) |
+## Step 3: Create OAuth 2.0 Credentials
 
-## Step 5: Test and Activate
-1. **Test the Zap**: Zapier will try to create a test row in your spreadsheet
-2. **Turn on the Zap**: Click "Publish" to activate your automation
-3. **Copy the webhook URL** from Step 2 and paste it into the form
+1. Go to "APIs & Services" > "Credentials"
+2. Click "Create Credentials" > "OAuth 2.0 Client IDs"
+3. If prompted, configure the OAuth consent screen:
+   - Choose "External" user type
+   - Fill in required information (App name, User support email, Developer contact)
+   - Add your email to test users
+4. For Application type, select "Web application"
+5. Add these Authorized redirect URIs:
+   - `http://localhost:5173/oauth/callback` (for development)
+   - `https://yourdomain.com/oauth/callback` (for production)
+6. Click "Create"
+7. Copy the Client ID and Client Secret
 
-## Step 6: Configure the Form
-1. Go to Step 4 of the project requirement form
-2. Paste your Zapier webhook URL in the "Zapier Webhook URL" field
-3. Complete and submit the form
+## Step 4: Create a Google Sheet
+
+1. Go to [Google Sheets](https://sheets.google.com/)
+2. Create a new spreadsheet
+3. Name it "Project Requirements" (or your preferred name)
+4. Copy the Spreadsheet ID from the URL:
+   - URL: `https://docs.google.com/spreadsheets/d/SPREADSHEET_ID/edit`
+   - The SPREADSHEET_ID is the long string between `/d/` and `/edit`
+
+## Step 5: Configure Environment Variables
+
+Add these configurations to your browser's localStorage or create environment variables:
+
+### Using Browser Console (for testing):
+```javascript
+localStorage.setItem('google_client_id', 'YOUR_CLIENT_ID');
+localStorage.setItem('google_client_secret', 'YOUR_CLIENT_SECRET');
+localStorage.setItem('google_spreadsheet_id', 'YOUR_SPREADSHEET_ID');
+localStorage.setItem('google_sheet_name', 'Project Requirements');
+localStorage.setItem('google_redirect_uri', 'http://localhost:5173/oauth/callback');
+```
+
+### For Production Environment:
+Set these environment variables in your hosting platform:
+- `GOOGLE_CLIENT_ID`
+- `GOOGLE_CLIENT_SECRET`
+- `GOOGLE_SPREADSHEET_ID`
+- `GOOGLE_SHEET_NAME`
+- `GOOGLE_REDIRECT_URI`
+
+## Step 6: Create OAuth Callback Handler
+
+Create a new page to handle the OAuth callback:
+
+```typescript
+// src/pages/OAuthCallback.tsx
+import { useEffect } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { GoogleSheetsService } from '@/lib/googleSheets';
+
+const OAuthCallback = () => {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    const code = searchParams.get('code');
+    if (code) {
+      const googleSheetsService = new GoogleSheetsService();
+      googleSheetsService.handleOAuthCallback(code)
+        .then(() => {
+          navigate('/', { replace: true });
+        })
+        .catch((error) => {
+          console.error('OAuth callback error:', error);
+          navigate('/', { replace: true });
+        });
+    }
+  }, [searchParams, navigate]);
+
+  return (
+    <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="text-center">
+        <h2 className="text-2xl font-bold mb-4">Authorizing...</h2>
+        <p className="text-muted-foreground">Please wait while we complete the authorization process.</p>
+      </div>
+    </div>
+  );
+};
+
+export default OAuthCallback;
+```
+
+## Step 7: Add Route for OAuth Callback
+
+Add the OAuth callback route to your router configuration.
+
+## Step 8: Test the Integration
+
+1. Fill out the project requirements form
+2. On first submission, you'll be redirected to Google OAuth
+3. Grant permissions to access your Google Sheets
+4. You'll be redirected back to your app
+5. The form data should now be saved to your Google Sheet
+
+## Security Notes
+
+- Never expose your Client Secret in frontend code for production
+- Consider implementing a backend proxy for handling OAuth tokens
+- The current implementation stores tokens in localStorage for simplicity
+- For production, implement proper token security measures
 
 ## Troubleshooting
-- **CORS Errors**: The form uses `no-cors` mode, so you won't see response details
-- **Check Zap History**: Go to your Zapier dashboard to see if the webhook was triggered
-- **Verify Data**: Check your Google Sheets to confirm data is being added
-- **Test URL**: Make sure your webhook URL is correct and the Zap is turned on
 
-## Optional: Add Headers to Your Spreadsheet
-Before testing, you can manually add these headers to row 1 of your Google Sheet:
-
-```
-Timestamp | Company Name | Product Description | Target Users | Problem Solution | Essential Features | Design Preferences | Platform Priority | User Roles | Integrations | File Handling | Security Concerns | Biggest Concern
-```
-
-This will make your data more organized and easier to read.
+1. **"Redirect URI mismatch"**: Ensure your redirect URI in Google Cloud Console matches exactly
+2. **"Access denied"**: Check that the Google Sheets API is enabled
+3. **"Invalid credentials"**: Verify your Client ID and Client Secret are correct
+4. **"Spreadsheet not found"**: Ensure the Spreadsheet ID is correct and the sheet is accessible

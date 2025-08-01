@@ -8,7 +8,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "@/hooks/use-toast";
 import { Building2, Sparkles, Users, Target, Zap, Smartphone, Shield, AlertTriangle, Settings } from "lucide-react";
-import GoogleSheetsConfig, { GoogleSheetsConfig as GoogleSheetsConfigType } from "./GoogleSheetsConfig";
 import { GoogleSheetsService } from "@/lib/googleSheets";
 
 interface FormData {
@@ -44,7 +43,7 @@ const ProjectRequirementForm = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
-  const [webhookUrl, setWebhookUrl] = useState("");
+  
   const totalSteps = 4;
 
   const handleInputChange = (field: keyof FormData, value: string) => {
@@ -52,27 +51,9 @@ const ProjectRequirementForm = () => {
   };
 
   const submitToGoogleSheets = async (data: FormData) => {
-    if (!webhookUrl) {
-      throw new Error("Please enter your Zapier webhook URL to submit the form.");
-    }
-
     try {
-      console.log("Triggering Zapier webhook:", webhookUrl);
-      
-      const response = await fetch(webhookUrl, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        mode: "no-cors", // Add this to handle CORS
-        body: JSON.stringify({
-          timestamp: new Date().toISOString(),
-          triggered_from: window.location.origin,
-          ...data
-        }),
-      });
-
-      // Since we're using no-cors, we won't get a proper response status
+      const googleSheetsService = new GoogleSheetsService();
+      await googleSheetsService.submitToGoogleSheets(data);
       return true;
     } catch (error) {
       console.error("Error submitting to Google Sheets:", error);
@@ -89,7 +70,7 @@ const ProjectRequirementForm = () => {
       
       toast({
         title: "Success! 🎉",
-        description: "The request was sent to Zapier. Please check your Zap's history to confirm it was triggered successfully.",
+        description: "Your project requirements have been successfully submitted to Google Sheets!",
       });
 
       // Reset form
@@ -111,7 +92,7 @@ const ProjectRequirementForm = () => {
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to submit to Google Sheets. Please check your webhook URL and try again.",
+        description: "Failed to submit to Google Sheets. Please ensure you've completed the OAuth setup.",
         variant: "destructive",
       });
     } finally {
@@ -269,7 +250,7 @@ const ProjectRequirementForm = () => {
                   <SelectItem value="mobile">Mobile First</SelectItem>
                   <SelectItem value="desktop">Desktop First</SelectItem>
                   <SelectItem value="both">Both Equally</SelectItem>
-                  <SelectItem value="responsive">Responsive (adapts to both)</SelectItem>
+                  
                 </SelectContent>
               </Select>
             </div>
@@ -349,29 +330,6 @@ const ProjectRequirementForm = () => {
               />
             </div>
 
-            <div className="bg-gradient-card border border-border rounded-lg p-6 mt-8">
-              <h4 className="font-semibold mb-3 flex items-center gap-2">
-                <Settings className="h-5 w-5 text-accent" />
-                Zapier Webhook Configuration
-              </h4>
-              <div className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="webhookUrl" className="text-sm font-medium">
-                    Zapier Webhook URL *
-                  </Label>
-                  <Input
-                    id="webhookUrl"
-                    value={webhookUrl}
-                    onChange={(e) => setWebhookUrl(e.target.value)}
-                    placeholder="https://hooks.zapier.com/hooks/catch/..."
-                    className="transition-all duration-300 focus:shadow-glow"
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Enter your Zapier webhook URL to automatically send form data to Google Sheets.
-                  </p>
-                </div>
-              </div>
-            </div>
           </div>
         );
 
@@ -396,7 +354,9 @@ const ProjectRequirementForm = () => {
           </p>
         </div>
 
-        <Card className="bg-gradient-card border-border shadow-elegant animate-fade-in">
+        <Card className="bg-gradient-card border-border shadow-elegant animate-fade-in relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-primary opacity-5 animate-pulse"></div>
+          <div className="relative z-10">
             <CardHeader>
               <div className="flex items-center justify-between mb-4">
                 <CardTitle className="text-2xl">Tell us about your project</CardTitle>
@@ -441,7 +401,7 @@ const ProjectRequirementForm = () => {
                   <Button
                     type="button"
                     onClick={handleSubmit}
-                    disabled={isSubmitting || !webhookUrl}
+                    disabled={isSubmitting}
                     className="bg-gradient-primary hover:shadow-glow transition-all duration-300"
                   >
                     {isSubmitting ? "Submitting..." : "Submit Project"}
@@ -451,6 +411,7 @@ const ProjectRequirementForm = () => {
               </div>
             </form>
           </CardContent>
+          </div>
          </Card>
 
         <div className="text-center mt-6 text-sm text-muted-foreground animate-fade-in">
