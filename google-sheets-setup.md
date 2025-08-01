@@ -41,24 +41,47 @@ Follow these steps to configure Google Sheets integration for your project requi
 
 ## Step 5: Configure Environment Variables
 
-Add these configurations to your browser's localStorage or create environment variables:
+You need to add your Google credentials for the integration to work. Here's exactly where to add them:
 
-### Using Browser Console (for testing):
+### For Development (Browser Console Method):
+
+1. **Open your browser's developer tools** (Press F12 or right-click → "Inspect")
+2. **Go to the Console tab**
+3. **Copy and paste the following commands one by one**, replacing the placeholder values:
+
 ```javascript
-localStorage.setItem('google_client_id', 'YOUR_CLIENT_ID');
-localStorage.setItem('google_client_secret', 'YOUR_CLIENT_SECRET');
-localStorage.setItem('google_spreadsheet_id', 'YOUR_SPREADSHEET_ID');
+// Replace YOUR_CLIENT_ID with the Client ID from Step 3
+localStorage.setItem('google_client_id', 'YOUR_CLIENT_ID_HERE');
+
+// Replace YOUR_CLIENT_SECRET with the Client Secret from Step 3  
+localStorage.setItem('google_client_secret', 'YOUR_CLIENT_SECRET_HERE');
+
+// Replace YOUR_SPREADSHEET_ID with the ID from Step 4
+localStorage.setItem('google_spreadsheet_id', 'YOUR_SPREADSHEET_ID_HERE');
+
+// Set the sheet name (keep as is unless you named your sheet differently)
+localStorage.setItem('google_sheet_name', 'Project Requirements');
+
+// Set the redirect URI (keep as is for development)
+localStorage.setItem('google_redirect_uri', 'http://localhost:5173/oauth/callback');
+```
+
+**Example with real values:**
+```javascript
+localStorage.setItem('google_client_id', '123456789-abcdefghijk.apps.googleusercontent.com');
+localStorage.setItem('google_client_secret', 'GOCSPX-1234567890abcdefghijklmnop');
+localStorage.setItem('google_spreadsheet_id', '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms');
 localStorage.setItem('google_sheet_name', 'Project Requirements');
 localStorage.setItem('google_redirect_uri', 'http://localhost:5173/oauth/callback');
 ```
 
 ### For Production Environment:
-Set these environment variables in your hosting platform:
-- `GOOGLE_CLIENT_ID`
-- `GOOGLE_CLIENT_SECRET`
-- `GOOGLE_SPREADSHEET_ID`
-- `GOOGLE_SHEET_NAME`
-- `GOOGLE_REDIRECT_URI`
+In your hosting platform (Vercel, Netlify, etc.), add these environment variables:
+- `GOOGLE_CLIENT_ID` → Your Client ID from Step 3
+- `GOOGLE_CLIENT_SECRET` → Your Client Secret from Step 3
+- `GOOGLE_SPREADSHEET_ID` → Your Spreadsheet ID from Step 4
+- `GOOGLE_SHEET_NAME` → "Project Requirements" (or your custom sheet name)
+- `GOOGLE_REDIRECT_URI` → "https://yourdomain.com/oauth/callback" (your production URL)
 
 ## Step 6: Create OAuth Callback Handler
 

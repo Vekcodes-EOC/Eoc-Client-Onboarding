@@ -5,6 +5,7 @@ interface FormData {
   problemSolution: string;
   essentialFeatures: string;
   designPreferences: string;
+  competitors: string;
   platformPriority: string;
   userRoles: string;
   integrations: string;
@@ -52,6 +53,7 @@ export class GoogleSheetsService {
           formData.problemSolution,
           formData.essentialFeatures,
           formData.designPreferences,
+          formData.competitors,
           formData.platformPriority,
           formData.userRoles,
           formData.integrations,
@@ -90,7 +92,7 @@ export class GoogleSheetsService {
     try {
       // Check if sheet has headers
       const response = await fetch(
-        `https://sheets.googleapis.com/v4/spreadsheets/${this.config.spreadsheetId}/values/${this.config.sheetName}!A1:M1`,
+        `https://sheets.googleapis.com/v4/spreadsheets/${this.config.spreadsheetId}/values/${this.config.sheetName}!A1:N1`,
         {
           headers: {
             'Authorization': `Bearer ${accessToken}`,
@@ -110,6 +112,7 @@ export class GoogleSheetsService {
           'Problem Solution',
           'Essential Features',
           'Design Preferences',
+          'Competitors',
           'Platform Priority',
           'User Roles',
           'Integrations',
@@ -119,7 +122,7 @@ export class GoogleSheetsService {
         ];
 
         await fetch(
-          `https://sheets.googleapis.com/v4/spreadsheets/${this.config.spreadsheetId}/values/${this.config.sheetName}!A1:M1?valueInputOption=RAW`,
+          `https://sheets.googleapis.com/v4/spreadsheets/${this.config.spreadsheetId}/values/${this.config.sheetName}!A1:N1?valueInputOption=RAW`,
           {
             method: 'PUT',
             headers: {

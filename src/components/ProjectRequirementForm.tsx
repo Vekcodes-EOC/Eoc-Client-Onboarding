@@ -17,6 +17,7 @@ interface FormData {
   problemSolution: string;
   essentialFeatures: string;
   designPreferences: string;
+  competitors: string;
   platformPriority: string;
   userRoles: string;
   integrations: string;
@@ -33,6 +34,7 @@ const ProjectRequirementForm = () => {
     problemSolution: "",
     essentialFeatures: "",
     designPreferences: "",
+    competitors: "",
     platformPriority: "",
     userRoles: "",
     integrations: "",
@@ -81,6 +83,7 @@ const ProjectRequirementForm = () => {
         problemSolution: "",
         essentialFeatures: "",
         designPreferences: "",
+        competitors: "",
         platformPriority: "",
         userRoles: "",
         integrations: "",
@@ -221,6 +224,19 @@ const ProjectRequirementForm = () => {
                 value={formData.designPreferences}
                 onChange={(e) => handleInputChange("designPreferences", e.target.value)}
                 placeholder="I like the design of websites like... / I have wireframes at... / Modern, minimalist style preferred"
+                className="min-h-[80px] transition-all duration-300 focus:shadow-glow"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="competitors" className="text-sm font-medium">
+                Are there any competitors? If yes, add their URLs
+              </Label>
+              <Textarea
+                id="competitors"
+                value={formData.competitors}
+                onChange={(e) => handleInputChange("competitors", e.target.value)}
+                placeholder="e.g., https://competitor1.com, https://competitor2.com or No direct competitors"
                 className="min-h-[80px] transition-all duration-300 focus:shadow-glow"
               />
             </div>
