@@ -19,7 +19,7 @@ export class GoogleSheetsService {
   
   constructor() {
     // Get the Google Apps Script Web App URL from localStorage or use default
-    this.webAppUrl = localStorage.getItem('google_script_url') || 'https://script.google.com/macros/s/AKfycbyQkCdHLQjhZO_8pVM9hIy39ZCUWBDPBTpMNKLx1zj1oBms57htR7-ta5ubdsSx6jtdXA/exec';
+    this.webAppUrl = localStorage.getItem('google_script_url') || 'https://script.google.com/macros/s/AKfycbz7wlB7vfH27U_tn598Zgi5az-FemJlRN7Y4xSYtQBI9v82NhPUFLS0Th_BUmM6oFW4sw/exec';
   }
 
   async submitToGoogleSheets(formData: FormData): Promise<boolean> {
