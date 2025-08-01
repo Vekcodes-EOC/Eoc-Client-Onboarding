@@ -1,82 +1,98 @@
-# Google Sheets Integration Setup
+# Google Sheets Integration Setup (Google Apps Script Method)
 
-## Step 1: Create Google Cloud Project & Enable API
-
-1. **Go to [Google Cloud Console](https://console.cloud.google.com/)**
-2. **Create New Project:**
-   - Click "Select a project" → "New Project"
-   - Name: "Project Requirements Form"
-   - Click "Create"
-
-3. **Enable Google Sheets API:**
-   - Go to "APIs & Services" → "Library"
-   - Search "Google Sheets API"
-   - Click it → Press "Enable"
-
-## Step 2: Create OAuth Credentials
-
-1. **Go to "APIs & Services" → "Credentials"**
-2. **Click "Create Credentials" → "OAuth 2.0 Client IDs"**
-3. **Configure OAuth Consent Screen** (if prompted):
-   - User Type: "External"
-   - App name: "Project Requirements Form"
-   - User support email: Your email
-   - Developer contact: Your email
-   - Add your email to test users
-
-4. **Create OAuth Client:**
-   - Application type: "Web application"
-   - Name: "Project Requirements App"
-   - Authorized redirect URIs:
-     - `http://localhost:5173/oauth/callback`
-     - `https://yourdomain.com/oauth/callback` (replace with your domain)
-
-5. **Copy the Client ID and Client Secret** (you'll need these)
-
-## Step 3: Create Google Sheet
+## Step 1: Create Google Sheet
 
 1. **Go to [Google Sheets](https://sheets.google.com/)**
 2. **Create new spreadsheet**
 3. **Name it: "Project Requirements"**
-4. **Copy Spreadsheet ID from URL:**
+4. **Copy the Spreadsheet ID from URL:**
    ```
    https://docs.google.com/spreadsheets/d/COPY_THIS_PART/edit
    ```
 
-## Step 4: Configure Your App (Choose One Method)
+## Step 2: Create Google Apps Script
 
-### Method A: Using Supabase Secrets (Recommended - Most Secure)
-
-Since your project has Supabase enabled, use Supabase secrets:
-
-1. **Go to your Supabase dashboard**
-2. **Navigate to Project Settings → Edge Functions → Secrets**
-3. **Add these secrets:**
-   - `GOOGLE_CLIENT_ID` → Your Client ID from Step 2
-   - `GOOGLE_CLIENT_SECRET` → Your Client Secret from Step 2
-   - `GOOGLE_SPREADSHEET_ID` → Your Spreadsheet ID from Step 3
-   - `GOOGLE_REDIRECT_URI` → `http://localhost:5173/oauth/callback` (dev) or your production URL
-
-### Method B: Browser Console (Development Only)
-
-**For quick testing, open browser console (F12) and run:**
+1. **Go to [script.google.com](https://script.google.com/)**
+2. **Click "New Project"**
+3. **Replace the default code with:**
 
 ```javascript
-// Replace with YOUR actual values
-localStorage.setItem('google_client_id', 'YOUR_CLIENT_ID_HERE');
-localStorage.setItem('google_client_secret', 'YOUR_CLIENT_SECRET_HERE');
-localStorage.setItem('google_spreadsheet_id', 'YOUR_SPREADSHEET_ID_HERE');
-localStorage.setItem('google_sheet_name', 'Project Requirements');
-localStorage.setItem('google_redirect_uri', 'http://localhost:5173/oauth/callback');
+function doPost(e) {
+  try {
+    // Parse the incoming data
+    const data = JSON.parse(e.postData.contents);
+    
+    // Open your Google Sheet (replace with your sheet ID from Step 1)
+    const sheet = SpreadsheetApp.openById('YOUR_SPREADSHEET_ID_HERE').getActiveSheet();
+    
+    // Prepare the row data
+    const rowData = [
+      new Date(), // Timestamp
+      data.companyName,
+      data.productDescription,
+      data.targetUsers,
+      data.problemSolution,
+      data.essentialFeatures,
+      data.designPreferences,
+      data.competitors,
+      data.platformPriority,
+      data.userRoles,
+      data.integrations,
+      data.fileHandling,
+      data.securityConcerns,
+      data.biggestConcern
+    ];
+    
+    // Add headers if sheet is empty
+    if (sheet.getLastRow() === 0) {
+      const headers = [
+        'Timestamp', 'Company Name', 'Product Description', 'Target Users',
+        'Problem Solution', 'Essential Features', 'Design Preferences', 
+        'Competitors', 'Platform Priority', 'User Roles', 'Integrations',
+        'File Handling', 'Security Concerns', 'Biggest Concern'
+      ];
+      sheet.appendRow(headers);
+    }
+    
+    // Add the data
+    sheet.appendRow(rowData);
+    
+    return ContentService
+      .createTextOutput(JSON.stringify({success: true}))
+      .setMimeType(ContentService.MimeType.JSON);
+      
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({success: false, error: error.toString()}))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}
+```
+
+4. **Replace `YOUR_SPREADSHEET_ID_HERE` with your actual Spreadsheet ID from Step 1**
+
+## Step 3: Deploy Google Apps Script
+
+1. **Click "Deploy" → "New deployment"**
+2. **Choose type: "Web app"**
+3. **Description: "Project Requirements Form Handler"**
+4. **Execute as: "Me"**
+5. **Who has access: "Anyone"**
+6. **Click "Deploy"**
+7. **Copy the Web App URL** (looks like: `https://script.google.com/macros/s/ABC123.../exec`)
+
+## Step 4: Configure Your App
+
+**Open browser console (F12) and run:**
+
+```javascript
+// Replace with your Web App URL from Step 3
+localStorage.setItem('google_script_url', 'YOUR_WEB_APP_URL_HERE');
 ```
 
 **Example:**
 ```javascript
-localStorage.setItem('google_client_id', '123456789-abc.apps.googleusercontent.com');
-localStorage.setItem('google_client_secret', 'GOCSPX-abc123def456');
-localStorage.setItem('google_spreadsheet_id', '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms');
-localStorage.setItem('google_sheet_name', 'Project Requirements');
-localStorage.setItem('google_redirect_uri', 'http://localhost:5173/oauth/callback');
+localStorage.setItem('google_script_url', 'https://script.google.com/macros/s/AKfycbw123ABC.../exec');
 ```
 
 ## Step 5: Test Integration
