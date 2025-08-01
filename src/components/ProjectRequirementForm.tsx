@@ -45,7 +45,6 @@ const ProjectRequirementForm = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [showConfig, setShowConfig] = useState(false);
-  const [googleSheetsConfig, setGoogleSheetsConfig] = useState<GoogleSheetsConfigType | null>(null);
   const totalSteps = 4;
 
   const handleInputChange = (field: keyof FormData, value: string) => {
@@ -53,13 +52,30 @@ const ProjectRequirementForm = () => {
   };
 
   const submitToGoogleSheets = async (data: FormData) => {
-    if (!googleSheetsConfig) {
-      throw new Error("Google Sheets configuration is required. Please configure your Google Sheets settings first.");
+    // Configure your Google Sheets webhook URL here
+    // You can use a service like Zapier, Make.com, or Google Apps Script
+    const WEBHOOK_URL = "YOUR_WEBHOOK_URL_HERE";
+    
+    if (!WEBHOOK_URL || WEBHOOK_URL === "YOUR_WEBHOOK_URL_HERE") {
+      throw new Error("Please configure your webhook URL in the code");
     }
 
     try {
-      const googleSheetsService = new GoogleSheetsService(googleSheetsConfig);
-      await googleSheetsService.submitToGoogleSheets(data);
+      const response = await fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          timestamp: new Date().toISOString(),
+          ...data
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Failed to submit to Google Sheets');
+      }
+
       return true;
     } catch (error) {
       console.error("Error submitting to Google Sheets:", error);
@@ -336,18 +352,6 @@ const ProjectRequirementForm = () => {
               />
             </div>
 
-            <div className="bg-gradient-card border border-border rounded-lg p-6 mt-8">
-              <h4 className="font-semibold mb-3 flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-accent" />
-                Review Your Information
-              </h4>
-              <div className="space-y-2 text-sm text-muted-foreground">
-                <p><strong>Company:</strong> {formData.companyName}</p>
-                <p><strong>Product:</strong> {formData.productDescription.substring(0, 100)}...</p>
-                <p><strong>Platform:</strong> {formData.platformPriority}</p>
-                <p><strong>User Roles:</strong> {formData.userRoles}</p>
-              </div>
-            </div>
           </div>
         );
 
@@ -372,33 +376,12 @@ const ProjectRequirementForm = () => {
           </p>
         </div>
 
-        {showConfig ? (
-          <GoogleSheetsConfig
-            onConfigSave={(config) => {
-              setGoogleSheetsConfig(config);
-              setShowConfig(false);
-            }}
-            currentConfig={googleSheetsConfig || undefined}
-          />
-        ) : (
-          <Card className="bg-gradient-card border-border shadow-elegant animate-fade-in">
+        <Card className="bg-gradient-card border-border shadow-elegant animate-fade-in">
             <CardHeader>
               <div className="flex items-center justify-between mb-4">
                 <CardTitle className="text-2xl">Tell us about your project</CardTitle>
-                <div className="flex items-center gap-4">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setShowConfig(true)}
-                    className="transition-all duration-300 hover:shadow-glow"
-                  >
-                    <Settings className="h-4 w-4 mr-2" />
-                    Configure Google Sheets
-                  </Button>
-                  <div className="text-sm text-muted-foreground">
-                    Step {currentStep} of {totalSteps}
-                  </div>
+                <div className="text-sm text-muted-foreground">
+                  Step {currentStep} of {totalSteps}
                 </div>
               </div>
             <div className="w-full bg-muted rounded-full h-2">
@@ -438,7 +421,7 @@ const ProjectRequirementForm = () => {
                   <Button
                     type="button"
                     onClick={handleSubmit}
-                    disabled={isSubmitting || !googleSheetsConfig}
+                    disabled={isSubmitting}
                     className="bg-gradient-primary hover:shadow-glow transition-all duration-300"
                   >
                     {isSubmitting ? "Submitting..." : "Submit Project"}
@@ -449,7 +432,6 @@ const ProjectRequirementForm = () => {
             </form>
           </CardContent>
          </Card>
-        )}
 
         <div className="text-center mt-6 text-sm text-muted-foreground animate-fade-in">
           <p>🔒 Your information is secure and will only be used to contact you about your project.</p>
