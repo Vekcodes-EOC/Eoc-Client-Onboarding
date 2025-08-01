@@ -339,7 +339,7 @@ const ProjectRequirementForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-primary/5 flex items-center justify-center p-4">
       <div className="w-full max-w-2xl">
         <div className="text-center mb-8 animate-slide-up">
           <div className="inline-flex items-center gap-2 bg-gradient-primary text-white px-6 py-2 rounded-full text-sm font-medium mb-4 animate-glow-pulse">
@@ -355,7 +355,8 @@ const ProjectRequirementForm = () => {
         </div>
 
         <Card className="bg-gradient-card border-border shadow-elegant animate-fade-in relative overflow-hidden">
-          <div className="absolute inset-0 bg-gradient-primary opacity-5 animate-pulse"></div>
+          <div className="absolute inset-0 bg-gradient-to-br from-primary/5 via-transparent to-purple-500/10"></div>
+          <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-bl from-primary/20 to-transparent rounded-full blur-3xl opacity-30"></div>
           <div className="relative z-10">
             <CardHeader>
               <div className="flex items-center justify-between mb-4">
