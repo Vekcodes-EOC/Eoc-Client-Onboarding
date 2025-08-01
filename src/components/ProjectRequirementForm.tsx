@@ -72,7 +72,7 @@ const ProjectRequirementForm = () => {
       
       toast({
         title: "Success! 🎉",
-        description: "Your project requirements have been successfully submitted to Google Sheets!",
+        description: "Your project requirements have been successfully submitted!",
       });
 
       // Reset form
@@ -95,7 +95,7 @@ const ProjectRequirementForm = () => {
     } catch (error) {
       toast({
         title: "Error",
-        description: "Failed to submit to Google Sheets. Please ensure you've completed the OAuth setup.",
+        description: "Failed to submit your project requirements. Please try again.",
         variant: "destructive",
       });
     } finally {
