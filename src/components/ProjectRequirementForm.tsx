@@ -436,8 +436,9 @@ const ProjectRequirementForm = () => {
                   </Button>
                 ) : (
                   <Button
-                    type="submit"
-                    disabled={isSubmitting}
+                    type="button"
+                    onClick={handleSubmit}
+                    disabled={isSubmitting || !googleSheetsConfig}
                     className="bg-gradient-primary hover:shadow-glow transition-all duration-300"
                   >
                     {isSubmitting ? "Submitting..." : "Submit Project"}

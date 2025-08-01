@@ -28,28 +28,10 @@ export class GoogleSheetsService {
       return this.accessToken;
     }
 
-    // In a production app, you would implement proper OAuth flow
-    // For now, we'll use a simplified approach with client credentials
-    const response = await fetch('https://oauth2.googleapis.com/token', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: new URLSearchParams({
-        client_id: this.config.clientId,
-        client_secret: this.config.clientSecret,
-        grant_type: 'client_credentials',
-        scope: 'https://www.googleapis.com/auth/spreadsheets',
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error('Failed to get access token');
-    }
-
-    const data = await response.json();
-    this.accessToken = data.access_token;
-    return this.accessToken;
+    // Using service account approach with JWT
+    // Note: For production, you should use server-side authentication
+    // This is a simplified client-side approach for demonstration
+    throw new Error('Google Sheets integration requires server-side authentication. Please use a webhook URL instead or implement proper OAuth flow with redirect URI.');
   }
 
   async submitToGoogleSheets(formData: FormData): Promise<boolean> {
