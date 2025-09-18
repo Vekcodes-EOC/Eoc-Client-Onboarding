@@ -1,17 +1,44 @@
-interface FormData {
+export interface OnboardingFormData {
+  // Contact information
+  emailAddress: string;
   companyName: string;
-  productDescription: string;
-  targetUsers: string;
-  problemSolution: string;
-  essentialFeatures: string;
-  designPreferences: string;
-  competitors: string;
-  platformPriority: string;
-  userRoles: string;
-  integrations: string;
-  fileHandling: string;
-  securityConcerns: string;
-  biggestConcern: string;
+  primaryContactName: string; // First and Last Name
+  primaryContactTitle: string;
+
+  // Goals & Experience
+  leadGoals: string;
+  coldEmailExperience: string;
+
+  // Business Details
+  uniqueValue: string;
+  existingSolutions: string;
+  socialProof: string;
+  relevanceToPains: string;
+  transformationStatement: string;
+  productsAndPricing: string;
+
+  // Lead Requirements
+  expectedLeadsPerMonth: string;
+  leadStatusDescription: string;
+  targetCompanySizes: string;
+  targetJobTitles: string;
+  targetIndustries: string;
+  negativeTargeting: string;
+
+  // Communication & Setup
+  dncListInfo: string;
+  weeklyReportEmails: string;
+  leadForwardingEmails: string;
+  schedulingLink: string;
+  caseStudy: string;
+  updates: string;
+
+  // Additional information
+  additionalInfo: string;
+  additionalNotes: string;
+
+  // System generated
+  timestamp: string; // ISO string
 }
 
 export class GoogleSheetsService {
@@ -19,10 +46,41 @@ export class GoogleSheetsService {
   
   constructor() {
     // Get the Google Apps Script Web App URL from localStorage or use default
-    this.webAppUrl = localStorage.getItem('google_script_url') || 'https://script.google.com/macros/s/AKfycbz_O0PKxchELSaNwOW9MdvdseShTaqpq2mwNYhE2_1uBLTEVuKK7whk3nYnUyXvGgH5pw/exec';
+    this.webAppUrl = localStorage.getItem('google_script_url') || 'https://script.google.com/macros/s/AKfycbxZItexK42NjLPCoICm7grBrIUvnGPDZwiZu2SRFs1KUuYAM0Hqonns2BuqcPd-JGz-TA/exec';
   }
 
-  async submitToGoogleSheets(formData: FormData): Promise<boolean> {
+  private mapToScriptPayload(formData: OnboardingFormData): Record<string, string> {
+    return {
+      emailAddress: formData.emailAddress || '',
+      companyName: formData.companyName || '',
+      primaryContactName: formData.primaryContactName || '',
+      primaryContactTitle: formData.primaryContactTitle || '',
+      goalsWithLeads: formData.leadGoals || '',
+      coldEmailExperience: formData.coldEmailExperience || '',
+      uniqueValue: formData.uniqueValue || '',
+      existingAlternatives: formData.existingSolutions || '',
+      socialProof: formData.socialProof || '',
+      relevanceToPains: formData.relevanceToPains || '',
+      transformStatement: formData.transformationStatement || '',
+      productsAndPrices: formData.productsAndPricing || '',
+      monthlyLeadExpectation: formData.expectedLeadsPerMonth || '',
+      leadPreference: formData.leadStatusDescription || '',
+      targetCompanySize: formData.targetCompanySizes || '',
+      targetJobTitles: formData.targetJobTitles || '',
+      targetIndustries: formData.targetIndustries || '',
+      canSendDNCList: formData.dncListInfo || '',
+      anythingElse: formData.additionalInfo || '',
+      weeklyReportEmails: formData.weeklyReportEmails || '',
+      leadForwardEmails: formData.leadForwardingEmails || '',
+      schedulingLink: formData.schedulingLink || '',
+      additionalNotes: formData.additionalNotes || '',
+      caseStudy: formData.caseStudy || '',
+      negativeTargeting: formData.negativeTargeting || '',
+      updates: formData.updates || '',
+    };
+  }
+
+  async submitToGoogleSheets(formData: OnboardingFormData): Promise<boolean> {
     console.log('Starting Google Sheets submission...');
     console.log('Web App URL:', this.webAppUrl);
     console.log('Form data:', formData);
@@ -33,23 +91,31 @@ export class GoogleSheetsService {
     }
 
     try {
-      console.log('Making fetch request to:', this.webAppUrl);
+      const payload = this.mapToScriptPayload(formData);
+      const useCorsDebug = localStorage.getItem('gs_use_cors') === 'true';
+      console.log('Making fetch request to:', this.webAppUrl, 'mode:', useCorsDebug ? 'cors' : 'no-cors');
       const response = await fetch(this.webAppUrl, {
         method: 'POST',
-        mode: 'no-cors',
+        mode: useCorsDebug ? 'cors' : 'no-cors',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(formData)
+        body: JSON.stringify(payload)
       });
 
-      console.log('Response received (no-cors mode)');
-      // In no-cors mode, we can't read the response, so we assume success
-      console.log('Successfully submitted to Google Sheets (no-cors mode)');
+      if (useCorsDebug) {
+        // When CORS is enabled and the script allows it, try to read the response
+        try {
+          const text = await response.text();
+          console.log('CORS response status:', response.status, 'body:', text);
+          if (!response.ok) throw new Error(`HTTP ${response.status}: ${text}`);
+        } catch (readErr) {
+          console.warn('Could not read response body (likely not CORS-enabled):', readErr);
+        }
+      } else {
+        console.log('Request sent in no-cors mode (opaque response). Assuming success if no exception was thrown.');
+      }
 
-      // In no-cors mode, we can't check response status or read response
-      // We'll assume success if no error was thrown
-      console.log('Successfully submitted to Google Sheets');
       return true;
     } catch (error) {
       console.error('Error submitting to Google Sheets:', error);

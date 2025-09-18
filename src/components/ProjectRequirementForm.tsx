@@ -4,49 +4,62 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "@/hooks/use-toast";
-import { Building2, Sparkles, Users, Target, Zap, Smartphone, Shield, AlertTriangle, Settings } from "lucide-react";
-import { GoogleSheetsService } from "@/lib/googleSheets";
+import { Mail, BriefcaseBusiness, Target, ListChecks, Zap, FileWarning, Inbox, Sparkles } from "lucide-react";
+import { GoogleSheetsService, OnboardingFormData } from "@/lib/googleSheets";
+import { SuccessPage } from "@/components/SuccessPage";
 
-interface FormData {
-  companyName: string;
-  productDescription: string;
-  targetUsers: string;
-  problemSolution: string;
-  essentialFeatures: string;
-  designPreferences: string;
-  competitors: string;
-  platformPriority: string;
-  userRoles: string;
-  integrations: string;
-  fileHandling: string;
-  securityConcerns: string;
-  biggestConcern: string;
-}
+type FormData = OnboardingFormData;
 
 const ProjectRequirementForm = () => {
   const [formData, setFormData] = useState<FormData>({
+    // Contact information
+    emailAddress: "",
     companyName: "",
-    productDescription: "",
-    targetUsers: "",
-    problemSolution: "",
-    essentialFeatures: "",
-    designPreferences: "",
-    competitors: "",
-    platformPriority: "",
-    userRoles: "",
-    integrations: "",
-    fileHandling: "",
-    securityConcerns: "",
-    biggestConcern: "",
+    primaryContactName: "",
+    primaryContactTitle: "",
+
+    // Goals & Experience
+    leadGoals: "",
+    coldEmailExperience: "",
+
+    // Business Details
+    uniqueValue: "",
+    existingSolutions: "",
+    socialProof: "",
+    relevanceToPains: "",
+    transformationStatement: "",
+    productsAndPricing: "",
+
+    // Lead Requirements
+    expectedLeadsPerMonth: "",
+    leadStatusDescription: "",
+    targetCompanySizes: "",
+    targetJobTitles: "",
+    targetIndustries: "",
+    negativeTargeting: "",
+
+    // Communication & Setup
+    dncListInfo: "",
+    weeklyReportEmails: "",
+    leadForwardingEmails: "",
+    schedulingLink: "",
+    caseStudy: "",
+    updates: "",
+
+    // Additional information
+    additionalInfo: "",
+    additionalNotes: "",
+
+    // System
+    timestamp: "",
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+  const isValidEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   const [currentStep, setCurrentStep] = useState(1);
-  
-  const totalSteps = 4;
+  const totalSteps = 6;
 
   const handleInputChange = (field: keyof FormData, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
@@ -68,28 +81,40 @@ const ProjectRequirementForm = () => {
     setIsSubmitting(true);
 
     try {
-      await submitToGoogleSheets(formData);
+      const payload: FormData = { ...formData, timestamp: new Date().toISOString() };
+      await submitToGoogleSheets(payload);
       
-      toast({
-        title: "Success! 🎉",
-        description: "Your project requirements have been successfully submitted!",
-      });
+      setIsSuccess(true);
 
       // Reset form
       setFormData({
+        emailAddress: "",
         companyName: "",
-        productDescription: "",
-        targetUsers: "",
-        problemSolution: "",
-        essentialFeatures: "",
-        designPreferences: "",
-        competitors: "",
-        platformPriority: "",
-        userRoles: "",
-        integrations: "",
-        fileHandling: "",
-        securityConcerns: "",
-        biggestConcern: "",
+        primaryContactName: "",
+        primaryContactTitle: "",
+        leadGoals: "",
+        coldEmailExperience: "",
+        uniqueValue: "",
+        existingSolutions: "",
+        socialProof: "",
+        relevanceToPains: "",
+        transformationStatement: "",
+        productsAndPricing: "",
+        expectedLeadsPerMonth: "",
+        leadStatusDescription: "",
+        targetCompanySizes: "",
+        targetJobTitles: "",
+        targetIndustries: "",
+        negativeTargeting: "",
+        dncListInfo: "",
+        weeklyReportEmails: "",
+        leadForwardingEmails: "",
+        schedulingLink: "",
+        caseStudy: "",
+        updates: "",
+        additionalInfo: "",
+        additionalNotes: "",
+        timestamp: "",
       });
       setCurrentStep(1);
     } catch (error) {
@@ -118,12 +143,16 @@ const ProjectRequirementForm = () => {
   const isStepValid = () => {
     switch (currentStep) {
       case 1:
-        return formData.companyName && formData.productDescription && formData.targetUsers;
+        return Boolean(isValidEmail(formData.emailAddress) && formData.companyName && formData.primaryContactName);
       case 2:
-        return formData.problemSolution && formData.essentialFeatures;
+        return Boolean(formData.leadGoals);
       case 3:
-        return formData.platformPriority && formData.userRoles;
+        return Boolean(formData.uniqueValue);
       case 4:
+        return Boolean(formData.expectedLeadsPerMonth && formData.targetCompanySizes && formData.targetJobTitles);
+      case 5:
+        return Boolean(formData.weeklyReportEmails && formData.leadForwardingEmails);
+      case 6:
         return true;
       default:
         return false;
@@ -136,46 +165,56 @@ const ProjectRequirementForm = () => {
         return (
           <div className="space-y-6 animate-fade-in">
             <div className="flex items-center gap-3 mb-6">
-              <Building2 className="h-6 w-6 text-primary" />
-              <h3 className="text-xl font-semibold">Company & Product Overview</h3>
+              <Mail className="h-6 w-6 text-primary" />
+              <h3 className="text-xl font-semibold">Contact information</h3>
             </div>
-            
+
             <div className="space-y-2">
-              <Label htmlFor="companyName" className="text-sm font-medium">
-                What is your company or product name? *
-              </Label>
+              <Label htmlFor="emailAddress" className="text-sm font-medium">Email Address *</Label>
+              <Input
+                id="emailAddress"
+                type="email"
+                value={formData.emailAddress}
+                onChange={(e) => handleInputChange("emailAddress", e.target.value)}
+                placeholder="e.g., name@company.com"
+                pattern="^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+                className="transition-all duration-300 focus:shadow-glow"
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="companyName" className="text-sm font-medium">Company Name *</Label>
               <Input
                 id="companyName"
                 value={formData.companyName}
                 onChange={(e) => handleInputChange("companyName", e.target.value)}
-                placeholder="e.g., TechCorp, MyAwesomeApp"
+                placeholder="e.g., Email Outreach Company"
                 className="transition-all duration-300 focus:shadow-glow"
+                required
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="productDescription" className="text-sm font-medium">
-                Describe your product or idea in 1–2 sentences. *
-              </Label>
-              <Textarea
-                id="productDescription"
-                value={formData.productDescription}
-                onChange={(e) => handleInputChange("productDescription", e.target.value)}
-                placeholder="A revolutionary platform that connects..."
-                className="min-h-[100px] transition-all duration-300 focus:shadow-glow"
+              <Label htmlFor="primaryContactName" className="text-sm font-medium">Primary contact full name *</Label>
+              <Input
+                id="primaryContactName"
+                value={formData.primaryContactName}
+                onChange={(e) => handleInputChange("primaryContactName", e.target.value)}
+                placeholder="e.g., Jane Doe"
+                className="transition-all duration-300 focus:shadow-glow"
+                required
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="targetUsers" className="text-sm font-medium">
-                Who are your target users or customers? *
-              </Label>
-              <Textarea
-                id="targetUsers"
-                value={formData.targetUsers}
-                onChange={(e) => handleInputChange("targetUsers", e.target.value)}
-                placeholder="Small business owners, freelancers, students..."
-                className="min-h-[80px] transition-all duration-300 focus:shadow-glow"
+              <Label htmlFor="primaryContactTitle" className="text-sm font-medium">Primary contact job title</Label>
+              <Input
+                id="primaryContactTitle"
+                value={formData.primaryContactTitle}
+                onChange={(e) => handleInputChange("primaryContactTitle", e.target.value)}
+                placeholder="e.g., Head of Growth, CEO"
+                className="transition-all duration-300 focus:shadow-glow"
               />
             </div>
           </div>
@@ -186,58 +225,29 @@ const ProjectRequirementForm = () => {
           <div className="space-y-6 animate-fade-in">
             <div className="flex items-center gap-3 mb-6">
               <Target className="h-6 w-6 text-primary" />
-              <h3 className="text-xl font-semibold">Problem & Features</h3>
+              <h3 className="text-xl font-semibold">Goals & Experience</h3>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="problemSolution" className="text-sm font-medium">
-                What problem does your product solve for those users? *
-              </Label>
+              <Label htmlFor="leadGoals" className="text-sm font-medium">What are you hoping to accomplish with the leads we generate for you? *</Label>
               <Textarea
-                id="problemSolution"
-                value={formData.problemSolution}
-                onChange={(e) => handleInputChange("problemSolution", e.target.value)}
-                placeholder="Currently, users struggle with..."
-                className="min-h-[100px] transition-all duration-300 focus:shadow-glow"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="essentialFeatures" className="text-sm font-medium">
-                List the top 3 features you believe are essential. *
-              </Label>
-              <Textarea
-                id="essentialFeatures"
-                value={formData.essentialFeatures}
-                onChange={(e) => handleInputChange("essentialFeatures", e.target.value)}
-                placeholder="1. User authentication and profiles&#10;2. Real-time messaging&#10;3. File sharing capabilities"
+                id="leadGoals"
+                value={formData.leadGoals}
+                onChange={(e) => handleInputChange("leadGoals", e.target.value)}
+                placeholder="e.g., Book 30 qualified meetings per month; grow pipeline by $200k"
                 className="min-h-[120px] transition-all duration-300 focus:shadow-glow"
+                required
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="designPreferences" className="text-sm font-medium">
-                Do you have any wireframes, mockups, or design preferences?
-              </Label>
+              <Label htmlFor="coldEmailExperience" className="text-sm font-medium">Have you tried cold email before? Share highlights/lowlights or reasons why not.</Label>
               <Textarea
-                id="designPreferences"
-                value={formData.designPreferences}
-                onChange={(e) => handleInputChange("designPreferences", e.target.value)}
-                placeholder="I like the design of websites like... / I have wireframes at... / Modern, minimalist style preferred"
-                className="min-h-[80px] transition-all duration-300 focus:shadow-glow"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="competitors" className="text-sm font-medium">
-                Are there any competitors? If yes, add their URLs
-              </Label>
-              <Textarea
-                id="competitors"
-                value={formData.competitors}
-                onChange={(e) => handleInputChange("competitors", e.target.value)}
-                placeholder="e.g., https://competitor1.com, https://competitor2.com or No direct competitors"
-                className="min-h-[80px] transition-all duration-300 focus:shadow-glow"
+                id="coldEmailExperience"
+                value={formData.coldEmailExperience}
+                onChange={(e) => handleInputChange("coldEmailExperience", e.target.value)}
+                placeholder="e.g., Tried in-house, low reply rates; concerned about deliverability"
+                className="min-h-[120px] transition-all duration-300 focus:shadow-glow"
               />
             </div>
           </div>
@@ -247,67 +257,38 @@ const ProjectRequirementForm = () => {
         return (
           <div className="space-y-6 animate-fade-in">
             <div className="flex items-center gap-3 mb-6">
-              <Smartphone className="h-6 w-6 text-primary" />
-              <h3 className="text-xl font-semibold">Platform & Users</h3>
+              <BriefcaseBusiness className="h-6 w-6 text-primary" />
+              <h3 className="text-xl font-semibold">Business Details</h3>
             </div>
 
             <div className="space-y-2">
-              <Label className="text-sm font-medium">
-                Should the platform prioritize mobile, desktop, or both? *
-              </Label>
-              <Select 
-                value={formData.platformPriority} 
-                onValueChange={(value) => handleInputChange("platformPriority", value)}
-              >
-                <SelectTrigger className="transition-all duration-300 focus:shadow-glow">
-                  <SelectValue placeholder="Select platform priority" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="mobile">Mobile First</SelectItem>
-                  <SelectItem value="desktop">Desktop First</SelectItem>
-                  <SelectItem value="both">Both Equally</SelectItem>
-                  
-                </SelectContent>
-              </Select>
+              <Label htmlFor="uniqueValue" className="text-sm font-medium">What different or unique value does your product offer? *</Label>
+              <Textarea id="uniqueValue" value={formData.uniqueValue} onChange={(e) => handleInputChange("uniqueValue", e.target.value)} placeholder="e.g., Exclusive datasets; proprietary enrichment; performance-based pricing" className="min-h-[120px] transition-all duration-300 focus:shadow-glow" required />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="userRoles" className="text-sm font-medium">
-                What user roles will your product have? *
-              </Label>
-              <Input
-                id="userRoles"
-                value={formData.userRoles}
-                onChange={(e) => handleInputChange("userRoles", e.target.value)}
-                placeholder="e.g., admin, customer, manager, guest"
-                className="transition-all duration-300 focus:shadow-glow"
-              />
+              <Label htmlFor="existingSolutions" className="text-sm font-medium">How do people try to solve this problem without your product?</Label>
+              <Textarea id="existingSolutions" value={formData.existingSolutions} onChange={(e) => handleInputChange("existingSolutions", e.target.value)} placeholder="e.g., List vendors, LinkedIn scraping, paid ads" className="min-h-[120px] transition-all duration-300 focus:shadow-glow" />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="integrations" className="text-sm font-medium">
-                Will your product need to integrate with any tools or services?
-              </Label>
-              <Textarea
-                id="integrations"
-                value={formData.integrations}
-                onChange={(e) => handleInputChange("integrations", e.target.value)}
-                placeholder="e.g., payment processors (Stripe), email services (SendGrid), analytics (Google Analytics), CRM systems"
-                className="min-h-[80px] transition-all duration-300 focus:shadow-glow"
-              />
+              <Label htmlFor="socialProof" className="text-sm font-medium">Which noteworthy clients could we mention as social proof? (3 if possible)</Label>
+              <Textarea id="socialProof" value={formData.socialProof} onChange={(e) => handleInputChange("socialProof", e.target.value)} placeholder="e.g., Nike; NASA; Netflix" className="min-h-[120px] transition-all duration-300 focus:shadow-glow" />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="fileHandling" className="text-sm font-medium">
-                Will users need to upload/download files or view reports/dashboards?
-              </Label>
-              <Textarea
-                id="fileHandling"
-                value={formData.fileHandling}
-                onChange={(e) => handleInputChange("fileHandling", e.target.value)}
-                placeholder="Yes, users need to upload documents, images... / No file handling needed / Dashboard with charts and reports required"
-                className="min-h-[80px] transition-all duration-300 focus:shadow-glow"
-              />
+              <Label htmlFor="relevanceToPains" className="text-sm font-medium">How is your offering uniquely relevant to specific pains?</Label>
+              <Textarea id="relevanceToPains" value={formData.relevanceToPains} onChange={(e) => handleInputChange("relevanceToPains", e.target.value)} placeholder="e.g., Reduces SDR ramp 60%; improves reply rates 3x" className="min-h-[120px] transition-all duration-300 focus:shadow-glow" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="transformationStatement" className="text-sm font-medium">Complete: we turn x into y (e.g., we turn A.I. into profit)</Label>
+              <Textarea id="transformationStatement" value={formData.transformationStatement} onChange={(e) => handleInputChange("transformationStatement", e.target.value)} placeholder="e.g., We turn cold emails into booked meetings" className="min-h-[120px] transition-all duration-300 focus:shadow-glow" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="productsAndPricing" className="text-sm font-medium">What products and price points do you offer?</Label>
+              <Textarea id="productsAndPricing" value={formData.productsAndPricing} onChange={(e) => handleInputChange("productsAndPricing", e.target.value)} placeholder="e.g., Starter $1k/mo; Growth $3k/mo; Enterprise custom" className="min-h-[120px] transition-all duration-300 focus:shadow-glow" />
             </div>
           </div>
         );
@@ -316,36 +297,99 @@ const ProjectRequirementForm = () => {
         return (
           <div className="space-y-6 animate-fade-in">
             <div className="flex items-center gap-3 mb-6">
-              <Shield className="h-6 w-6 text-primary" />
-              <h3 className="text-xl font-semibold">Security & Concerns</h3>
+              <ListChecks className="h-6 w-6 text-primary" />
+              <h3 className="text-xl font-semibold">Lead Requirements</h3>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="securityConcerns" className="text-sm font-medium">
-                Do you have any specific security or privacy concerns?
-              </Label>
-              <Textarea
-                id="securityConcerns"
-                value={formData.securityConcerns}
-                onChange={(e) => handleInputChange("securityConcerns", e.target.value)}
-                placeholder="e.g., GDPR compliance required, two-factor authentication, data encryption, user privacy protection"
-                className="min-h-[100px] transition-all duration-300 focus:shadow-glow"
-              />
+              <Label htmlFor="expectedLeadsPerMonth" className="text-sm font-medium">How many leads do you expect per month? *</Label>
+              <Input id="expectedLeadsPerMonth" value={formData.expectedLeadsPerMonth} onChange={(e) => handleInputChange("expectedLeadsPerMonth", e.target.value)} placeholder="e.g., 100-200 leads" className="transition-all duration-300 focus:shadow-glow" required />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="biggestConcern" className="text-sm font-medium">
-                What is your biggest concern or risk you foresee with this project?
-              </Label>
-              <Textarea
-                id="biggestConcern"
-                value={formData.biggestConcern}
-                onChange={(e) => handleInputChange("biggestConcern", e.target.value)}
-                placeholder="e.g., timeline constraints, budget limitations, technical complexity, user adoption, scalability"
-                className="min-h-[100px] transition-all duration-300 focus:shadow-glow"
-              />
+              <Label htmlFor="leadStatusDescription" className="text-sm font-medium">Regarding leads, which describes you best?</Label>
+              <Textarea id="leadStatusDescription" value={formData.leadStatusDescription} onChange={(e) => handleInputChange("leadStatusDescription", e.target.value)} placeholder="e.g., Leads + meetings; meetings only; top-of-funnel only" className="min-h-[100px] transition-all duration-300 focus:shadow-glow" />
             </div>
 
+            <div className="space-y-2">
+              <Label htmlFor="targetCompanySizes" className="text-sm font-medium">Which size companies do you want to reach out to? *</Label>
+              <Textarea id="targetCompanySizes" value={formData.targetCompanySizes} onChange={(e) => handleInputChange("targetCompanySizes", e.target.value)} placeholder="e.g., 11–50; 51–200; 201–500 employees" className="min-h-[100px] transition-all duration-300 focus:shadow-glow" required />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="targetJobTitles" className="text-sm font-medium">Which job titles do you want to reach out to?</Label>
+              <Textarea id="targetJobTitles" value={formData.targetJobTitles} onChange={(e) => handleInputChange("targetJobTitles", e.target.value)} placeholder="e.g., C‑Suite; VP Sales; Talent Acquisition; RevOps" className="min-h-[100px] transition-all duration-300 focus:shadow-glow" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="targetIndustries" className="text-sm font-medium">What industries would you like to reach out to?</Label>
+              <Textarea id="targetIndustries" value={formData.targetIndustries} onChange={(e) => handleInputChange("targetIndustries", e.target.value)} placeholder="e.g., SaaS; Healthcare; Fintech; Manufacturing" className="min-h-[100px] transition-all duration-300 focus:shadow-glow" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="negativeTargeting" className="text-sm font-medium">To be Negatively Target</Label>
+              <Textarea id="negativeTargeting" value={formData.negativeTargeting} onChange={(e) => handleInputChange("negativeTargeting", e.target.value)} placeholder="e.g., Agencies; competitors; companies under 10 employees" className="min-h-[100px] transition-all duration-300 focus:shadow-glow" />
+            </div>
+          </div>
+        );
+
+      case 5:
+        return (
+          <div className="space-y-6 animate-fade-in">
+            <div className="flex items-center gap-3 mb-6">
+              <Inbox className="h-6 w-6 text-primary" />
+              <h3 className="text-xl font-semibold">Communication & Setup</h3>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="dncListInfo" className="text-sm font-medium">Can you email us a Do Not Contact list?</Label>
+              <Textarea id="dncListInfo" value={formData.dncListInfo} onChange={(e) => handleInputChange("dncListInfo", e.target.value)} placeholder="e.g., Will email a CSV to nick@eocworks.com" className="min-h-[80px] transition-all duration-300 focus:shadow-glow" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="weeklyReportEmails" className="text-sm font-medium">Weekly reports should go to which emails? *</Label>
+              <Textarea id="weeklyReportEmails" value={formData.weeklyReportEmails} onChange={(e) => handleInputChange("weeklyReportEmails", e.target.value)} placeholder="e.g., ops@company.com; growth@company.com" className="min-h-[80px] transition-all duration-300 focus:shadow-glow" required />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="leadForwardingEmails" className="text-sm font-medium">Lead/meeting forwards should go to which emails? *</Label>
+              <Textarea id="leadForwardingEmails" value={formData.leadForwardingEmails} onChange={(e) => handleInputChange("leadForwardingEmails", e.target.value)} placeholder="e.g., sales@company.com; founder@company.com" className="min-h-[80px] transition-all duration-300 focus:shadow-glow" required />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="schedulingLink" className="text-sm font-medium">Scheduling software link (Calendly, HubSpot, etc.)</Label>
+              <Input id="schedulingLink" value={formData.schedulingLink} onChange={(e) => handleInputChange("schedulingLink", e.target.value)} placeholder="e.g., https://calendly.com/yourteam/demo" className="transition-all duration-300 focus:shadow-glow" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="caseStudy" className="text-sm font-medium">Case study</Label>
+              <Textarea id="caseStudy" value={formData.caseStudy} onChange={(e) => handleInputChange("caseStudy", e.target.value)} placeholder="e.g., Q2 campaign: 43% uplift in meetings, 3x reply rate" className="min-h-[100px] transition-all duration-300 focus:shadow-glow" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="updates" className="text-sm font-medium">Updates</Label>
+              <Textarea id="updates" value={formData.updates} onChange={(e) => handleInputChange("updates", e.target.value)} placeholder="e.g., Prefer weekly sync on Fridays; share drafts before launch" className="min-h-[100px] transition-all duration-300 focus:shadow-glow" />
+            </div>
+          </div>
+        );
+
+      case 6:
+        return (
+          <div className="space-y-6 animate-fade-in">
+            <div className="flex items-center gap-3 mb-6">
+              <FileWarning className="h-6 w-6 text-primary" />
+              <h3 className="text-xl font-semibold">Additional information</h3>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="additionalInfo" className="text-sm font-medium">Is there anything else we should know? Any questions?</Label>
+              <Textarea id="additionalInfo" value={formData.additionalInfo} onChange={(e) => handleInputChange("additionalInfo", e.target.value)} placeholder="e.g., Compliance requirements, special targeting instructions" className="min-h-[120px] transition-all duration-300 focus:shadow-glow" />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="additionalNotes" className="text-sm font-medium">Additional notes</Label>
+              <Textarea id="additionalNotes" value={formData.additionalNotes} onChange={(e) => handleInputChange("additionalNotes", e.target.value)} placeholder="Anything else to share" className="min-h-[120px] transition-all duration-300 focus:shadow-glow" />
+            </div>
           </div>
         );
 
@@ -354,22 +398,26 @@ const ProjectRequirementForm = () => {
     }
   };
 
+  if (isSuccess) {
+    return <SuccessPage onReset={() => setIsSuccess(false)} />;
+  }
+
   return (
-    <div className="min-h-screen bg-gradient-bg flex items-center justify-center p-4 relative overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_hsl(217_91%_20%_/_0.3),_transparent_50%)]"></div>
+    <div className="min-h-screen bg-gradient-bg flex flex-col items-center justify-start pb-10 pt-28 relative overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_hsl(48_100%_20%_/_0.25),_transparent_55%)]"></div>
       <div className="absolute bottom-0 left-0 w-96 h-96 bg-gradient-to-tr from-primary/20 via-primary/10 to-transparent rounded-full blur-3xl"></div>
+
+      {/* Navbar */}
+      <div className="fixed top-0 left-0 right-0 z-20 border-b border-border/50 bg-gradient-card/80 backdrop-blur-md">
+        <div className="mx-auto max-w-5xl px-4 h-20 flex items-center">
+          <img src="/navbar.png" alt="EMAIL OUTREACH COMPANY" className="h-10 md:h-12 w-auto object-contain" />
+        </div>
+      </div>
+
       <div className="w-full max-w-2xl relative z-10">
         <div className="text-center mb-8 animate-slide-up">
-          <div className="inline-flex items-center gap-2 bg-gradient-primary text-white px-6 py-2 rounded-full text-sm font-medium mb-4 animate-glow-pulse">
-            <Building2 className="h-4 w-4" />
-            buildin2
-          </div>
-          <h1 className="text-3xl md:text-4xl font-bold mb-4 bg-gradient-hero bg-clip-text text-transparent">
-            Project Requirements Form
-          </h1>
-          <p className="text-muted-foreground text-lg">
-            Help us understand your vision and build something amazing together
-          </p>
+          <h1 className="text-3xl md:text-4xl font-bold mb-2 bg-gradient-hero bg-clip-text text-transparent">Onboarding Form</h1>
+          <p className="text-muted-foreground text-base">Help us understand your business and goals to deliver the best results</p>
         </div>
 
         <Card className="bg-gradient-card border-border/50 shadow-card backdrop-blur-sm animate-fade-in relative overflow-hidden">
